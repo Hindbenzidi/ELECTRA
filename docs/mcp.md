@@ -7,11 +7,11 @@
 **Install and connect**
 
 ```bash
-pip install mcp
-claude mcp add electra -- python3 /path/to/ELECTRA/mcp_server.py
+pip install /path/to/ELECTRA      # provides the `electra-mcp` command
+claude mcp add electra -- electra-mcp
 ```
 
-Other MCP clients: register a server whose command is `python3 /path/to/mcp_server.py`.
+Other MCP clients: register a server whose command is `electra-mcp`.
 
 | Workflow | Tools |
 |---|---|

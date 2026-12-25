@@ -9,13 +9,14 @@
 ```bash
 git clone https://github.com/Hindbenzidi/ELECTRA.git
 cd ELECTRA
-pip install -r requirements.txt        # numpy, matplotlib, pandas, ase, pymatgen, mcp, ...
+pip install .                # installs the `electra-mcp` command (mcp, numpy, ase, pyyaml)
+pip install ".[full]"        # optional: plotting and Excel export (matplotlib, pandas, pymatgen, ...)
 ```
 
 **Use it from an AI assistant (MCP):**
 
 ```bash
-claude mcp add electra -- python3 "$PWD/mcp_server.py"
+claude mcp add electra -- electra-mcp
 ```
 
 Then ask in plain words, for example:
@@ -24,7 +25,7 @@ Then ask in plain words, for example:
 - "Compute the HER free-energy profiles for Sn_term and A_term in `~/work/her`."
 - "Rank OER sites site_12, site_13 and site_14 at 298 K."
 
-Job-submitting tools only do a dry run until you confirm. Other MCP clients: register `python3 /path/to/mcp_server.py`. Details, tool list and safety notes: [docs/mcp.md](docs/mcp.md).
+Job-submitting tools only do a dry run until you confirm. Other MCP clients: register the command `electra-mcp`. Details, tool list and safety notes: [docs/mcp.md](docs/mcp.md).
 
 **Use the scripts directly:** each reaction has its own pipeline (prepare → setup → validate → submit → relax → thermal corrections → process/plot). See the guides below.
 

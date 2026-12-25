@@ -185,5 +185,9 @@ def corr_process(directory: str, e_co2: float, e_h2: float, e_h2o: float,
     return _run_script("CORR/process_corr.py", directory, args)
 
 
-if __name__ == "__main__":
+def main() -> None:
     server.run()
+
+
+if __name__ == "__main__":
+    main()
