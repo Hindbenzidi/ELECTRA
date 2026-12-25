@@ -1,0 +1,11 @@
+numpy
+matplotlib
+pandas
+openpyxl
+seaborn
+mplcursors
+pyyaml
+ase
+pymatgen
+# optional: OER/mcp_server.py
+mcp

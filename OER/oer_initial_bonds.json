@@ -1,0 +1,56 @@
+{
+  "site_filters": {
+    "supported_metals": {
+      "3d": ["Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu"],
+      "4d": ["Ru", "Rh", "Pd"],
+      "5d": ["Ir", "Pt"]
+    },
+    "inactive_sites": ["P", "S", "N", "C", "B"]
+  },
+  "adsorbates": {
+    "O": {
+      "binding_atom": "O",
+      "M_O_distance_A": [1.7, 1.9],
+      "orientation": "vertical"
+    },
+    "OH": {
+      "binding_atom": "O",
+      "M_O_distance_A": [1.9, 2.1],
+      "O_H_distance_A": 0.97,
+      "M_O_H_angle_deg": 105.0,
+      "orientation": "upright_or_tilted"
+    },
+    "OOH": {
+      "binding_atom": "terminal_O",
+      "M_O_distance_A": [1.9, 2.1],
+      "O_O_distance_A": [1.40, 1.48],
+      "O_H_distance_A": 0.97,
+      "M_O_O_angle_deg": 120.0,
+      "O_O_H_angle_deg": 100.0,
+      "orientation": "tilted_30_60_deg"
+    }
+  },
+  "metal_specific_defaults": {
+    "Co": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Ni": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Fe": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Mn": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "V": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Cr": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Ti": { "site": "top", "OH": 2.1, "O": 1.9, "OOH": 2.1 },
+    "Cu": { "site": "top_or_bridge", "OH": 2.0, "O": 1.85, "OOH": 2.0 },
+    "Pt": { "site": "top_or_bridge", "OH": 2.0, "O": 1.85, "OOH": 2.0 },
+    "Au": { "site": "top", "OH": 2.1, "O": 1.9, "OOH": 2.1 },
+    "Ru": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 },
+    "Ir": { "site": "top", "OH": 2.0, "O": 1.8, "OOH": 2.0 }
+  },
+  "geometry_parameters": {
+    "preferred_acceptor_types": ["O", "N", "S", "P", "F", "Cl", "Br", "I", "Se", "Te"],
+    "anchor_polar_angles_deg": [0.0, 15.0, 30.0, 45.0],
+    "anchor_azimuthal_angles_deg": [0.0, 60.0, 120.0, 180.0, 240.0, 300.0],
+    "min_anchor_clearance_A": 0.05,
+    "bridge_candidate_max_distance_A": 4.0,
+    "bridge_height_tolerance_A": 1.5,
+    "surface_site_layer_tolerance_A": 1.0
+  }
+}

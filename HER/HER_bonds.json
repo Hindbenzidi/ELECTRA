@@ -1,0 +1,98 @@
+{
+  "HER_workflow": {
+    "active_sites": {
+      "metals": {
+        "high_activity": ["Pt", "Pd", "Rh", "Ni", "Co"],
+        "moderate_activity": ["Fe", "Cu", "Ru", "Ir"]
+      },
+      "non_metals": {
+        "high_activity": ["P", "S"],
+        "moderate_activity": ["N", "C"]
+      },
+      "total_active_atoms": 13
+    },
+
+    "adsorbate": {
+      "H": {
+        "binding_atom": "H",
+        "description": "Hydrogen adsorption (*H)",
+        "orientation": "top_site",
+        "notes": "single hydrogen atom bound to surface"
+      }
+    },
+
+    "binding_rules": {
+      "metals": {
+        "preferred_site": "top",
+        "alternative_sites": ["bridge", "hollow"]
+      },
+      "phosphides": {
+        "preferred_site": "P_top",
+        "alternative_sites": ["Co_top", "Co-P_bridge"]
+      },
+      "sulfides": {
+        "preferred_site": "S_edge",
+        "alternative_sites": ["metal_top"]
+      },
+      "carbon_materials": {
+        "preferred_site": "defect_or_doped_site"
+      }
+    },
+
+    "initial_distances_A": {
+      "metal_H": [1.5, 1.7],
+      "P_H": [1.4, 1.6],
+      "S_H": [1.3, 1.5],
+      "N_H": [1.0, 1.2],
+      "C_H": [1.1, 1.3]
+    },
+
+    "metal_specific_defaults": {
+      "Pt": { "site": "top", "M_H": 1.6 },
+      "Pd": { "site": "top", "M_H": 1.6 },
+      "Rh": { "site": "top", "M_H": 1.6 },
+      "Ni": { "site": "top", "M_H": 1.6 },
+      "Co": { "site": "top", "M_H": 1.6 },
+      "Fe": { "site": "top", "M_H": 1.6 },
+      "Cu": { "site": "top", "M_H": 1.6 },
+      "Ru": { "site": "top", "M_H": 1.6 },
+      "Ir": { "site": "top", "M_H": 1.6 }
+    },
+
+    "non_metal_specific_defaults": {
+      "P": { "site": "top", "P_H": 1.5 },
+      "S": { "site": "edge_or_top", "S_H": 1.4 },
+      "N": { "site": "top", "N_H": 1.1 },
+      "C": { "site": "defect", "C_H": 1.2 }
+    },
+
+    "workflow_steps": [
+      "relax_clean_slab",
+      "identify_active_sites",
+      "place_H_on_each_site",
+      "relax_structure",
+      "compute_adsorption_energy",
+      "apply_ZPE_entropy_correction",
+      "compute_delta_G_H"
+    ],
+
+    "thermodynamics": {
+      "formula": "ΔG_H = ΔE_H + ΔZPE - TΔS",
+      "typical_correction_eV": 0.24,
+      "ideal_value": "ΔG_H ≈ 0 eV"
+    },
+
+    "site_priority": {
+      "phosphides": ["P", "Co", "bridge"],
+      "sulfides": ["S_edge", "metal"],
+      "metals": ["top", "bridge", "hollow"]
+    },
+
+    "notes": [
+      "HER active site is where ΔG_H is closest to 0",
+      "Non-metals (P, S) can be more active than metals in compounds",
+      "Always test multiple adsorption sites",
+      "Relaxation may move H to more stable configuration"
+    ]
+  }
+}
