@@ -1,5 +1,7 @@
 ![ELECTRA: HER, OER and CORR workflows plus an MCP server for AI assistants](docs/banner.svg)
 
+[DOI: 10.5281/zenodo.25627860](https://doi.org/10.5281/zenodo.25627860)
+
 **VASP electrocatalysis workflows (HER, OER, CO2 reduction) that you can drive from an AI assistant.** Prepare structures, set up and submit VASP jobs, and turn the results into free-energy diagrams, overpotentials and volcano plots, either with the scripts or by asking an assistant through the built-in [MCP server](docs/mcp.md).
 
 ## Quick start
