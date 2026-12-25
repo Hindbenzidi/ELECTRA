@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "OER"))
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 import oer_site_analysis as osa
 import validate_oer_structure as validate_structure
@@ -135,7 +136,11 @@ def _run_script(script: str, directory: str, args: List[str], stdin: str = "") -
         [sys.executable, os.path.join(ROOT, script)] + args,
         cwd=directory, input=stdin, capture_output=True, text=True, timeout=3600,
     )
-    return {"exit_code": proc.returncode, "output": proc.stdout, "errors": proc.stderr}
+    if proc.returncode != 0:
+        raise ToolError(
+            f"{script} exited with code {proc.returncode}\n{proc.stdout}{proc.stderr}".strip()
+        )
+    return {"exit_code": 0, "output": proc.stdout, "errors": proc.stderr}
 
 
 @server.tool()

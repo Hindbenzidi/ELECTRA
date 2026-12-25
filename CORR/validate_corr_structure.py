@@ -111,6 +111,7 @@ def main() -> None:
         types, counts = read_poscar_composition(".")
     except IOError as exc:
         print(exc)
+        print("Run this from the folder that holds the original surface POSCAR and the adsorbate sub-directories.")
         sys.exit(1)
     original = merge_by_element(types, counts)
     print("Original POSCAR composition: " + ", ".join(f"{t}{c}" for t, c in original.items()))
