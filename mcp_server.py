@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""MCP server exposing the OER workflow scripts as callable tools.
+"""MCP server exposing the HER, OER and CORR workflow scripts as callable tools.
 
 Run with: python3 mcp_server.py
-Connect from Claude Code with: claude mcp add oer-toolkit -- python3 /path/to/mcp_server.py
+Connect from Claude Code with: claude mcp add electra -- python3 /path/to/mcp_server.py
+
+Tools that submit SLURM jobs do nothing unless called with confirm=True.
 """
 import contextlib
 import io
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, "OER"))
 
 from mcp.server.mcpserver import MCPServer
 
@@ -19,7 +23,7 @@ import oer_site_analysis as osa
 import validate_oer_structure as validate_structure
 import submit_oer
 
-server = MCPServer(name="oer-toolkit", instructions="Tools for inspecting, validating, submitting, and analyzing OER (oxygen evolution reaction) VASP calculations.")
+server = MCPServer(name="electra", instructions="Tools for validating, submitting and analyzing HER, OER and CORR (CO2 reduction) VASP calculations. Job-submitting tools need confirm=True.")
 
 
 @server.tool()
@@ -103,8 +107,10 @@ def oer_export_table(site_dirs: List[str], output: Optional[str] = None, write_c
 
 
 @server.tool()
-def oer_submit_job(base_dir: str, directory: str, job_prefix: str = "") -> dict:
-    """Submit a SLURM job for one OER structure directory (M, MO, MOH, or MOOH) under base_dir, with `sbatch run.sh`. This launches a real compute job."""
+def oer_submit_job(base_dir: str, directory: str, job_prefix: str = "", confirm: bool = False) -> dict:
+    """Submit a SLURM job for one OER structure directory (M, MO, MOH, or MOOH) under base_dir, with `sbatch run.sh`. This launches a real compute job; nothing is submitted unless confirm=True."""
+    if not confirm:
+        return {"submitted": False, "note": "Dry call: set confirm=True to submit " + os.path.join(base_dir, directory)}
     target_dir = os.path.join(base_dir, directory)
     if not os.path.exists(target_dir):
         raise FileNotFoundError(f"Directory not found: {target_dir}")
@@ -119,6 +125,64 @@ def oer_submit_job(base_dir: str, directory: str, job_prefix: str = "") -> dict:
     job_name = submit_oer.build_job_name(base_dir, directory, extra_prefix=job_prefix)
     submitted = submit_oer.submit_job(target_dir, job_name)
     return {"directory": target_dir, "job_name": job_name, "submitted": submitted}
+
+
+def _run_script(script: str, directory: str, args: List[str], stdin: str = "") -> dict:
+    """Run one toolkit script with cwd=directory and return its output."""
+    if not os.path.isdir(directory):
+        raise FileNotFoundError(f"Directory not found: {directory}")
+    proc = subprocess.run(
+        [sys.executable, os.path.join(ROOT, script)] + args,
+        cwd=directory, input=stdin, capture_output=True, text=True, timeout=3600,
+    )
+    return {"exit_code": proc.returncode, "output": proc.stdout, "errors": proc.stderr}
+
+
+@server.tool()
+def her_validate_structure(directory: str) -> dict:
+    """Check HER structures (clean, MH, MH2O, MOH-H) in `directory` have the expected atom counts."""
+    return _run_script("HER/validate_her_structure.py", directory, [])
+
+
+@server.tool()
+def her_process(directory: str, terminations: Optional[List[str]] = None, temperature: float = 298.15) -> dict:
+    """Compute HER free-energy profiles. `directory` holds the termination folders (each with clean/ and MH/ZPE/); terminations defaults to '.' (directory itself). Writes results/ under `directory`."""
+    args = ["--temp", str(temperature)]
+    if terminations:
+        args += ["--terminations"] + terminations
+    return _run_script("HER/process_her.py", directory, args)
+
+
+@server.tool()
+def her_submit_jobs(directory: str, job_prefix: str, confirm: bool = False) -> dict:
+    """Submit `sbatch run.sh` for the clean, MH, MH2O and MOH-H folders in `directory`. This launches real compute jobs; nothing is submitted unless confirm=True."""
+    if not confirm:
+        return {"submitted": False, "note": "Dry call: set confirm=True to submit jobs from " + directory}
+    return _run_script("HER/submit_her.py", directory, [], stdin=job_prefix + "\n")
+
+
+@server.tool()
+def corr_validate_structure(directory: str) -> dict:
+    """Check that each CO2RR adsorbate folder in `directory` has the expected added atoms."""
+    return _run_script("CORR/validate_corr_structure.py", directory, [])
+
+
+@server.tool()
+def corr_submit_jobs(directory: str, job_prefix: str, confirm: bool = False) -> dict:
+    """Submit `sbatch run.sh` for every CORR structure folder in `directory`. Without confirm=True it only shows what would be submitted (--dry-run)."""
+    args = ["--prefix", job_prefix]
+    args += ["--yes"] if confirm else ["--dry-run"]
+    return _run_script("CORR/submit_corr.py", directory, args)
+
+
+@server.tool()
+def corr_process(directory: str, e_co2: float, e_h2: float, e_h2o: float,
+                 e_c2h4: Optional[float] = None, clean_dir: str = "clean") -> dict:
+    """CO2RR free-energy diagram (computational hydrogen electrode, U = 0 V, no ZPE/entropy). Gas-phase total energies are in eV."""
+    args = ["--clean-dir", clean_dir, "--e-co2", str(e_co2), "--e-h2", str(e_h2), "--e-h2o", str(e_h2o)]
+    if e_c2h4 is not None:
+        args += ["--e-c2h4", str(e_c2h4)]
+    return _run_script("CORR/process_corr.py", directory, args)
 
 
 if __name__ == "__main__":

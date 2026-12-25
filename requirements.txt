@@ -7,5 +7,5 @@ mplcursors
 pyyaml
 ase
 pymatgen
-# optional: OER/mcp_server.py
+# optional: mcp_server.py
 mcp
