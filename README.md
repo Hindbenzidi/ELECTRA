@@ -31,7 +31,7 @@ Job-submitting tools only do a dry run until you confirm. Other MCP clients: reg
 
 ## What you need
 
-- Python 3, VASP (tested with 6.x), a SLURM cluster
+- Python 3.10+, VASP (tested with 6.x), a SLURM cluster
 - **Your own POTCARs.** No script creates or copies a POTCAR: put yours in every calculation directory (including each `ZPE/` folder), with elements in the same order as the POSCAR.
 - Optional: `vaspkit` or `phonopy` for thermal/ZPE corrections
 
